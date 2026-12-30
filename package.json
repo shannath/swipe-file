@@ -1,0 +1,23 @@
+{
+  "name": "swipe-file",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A personal swipe file: steal links, highlights, tweets and designs from anywhere, kept in Notion.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node dev.mjs",
+    "demo": "node dev.mjs --demo",
+    "setup": "node scripts/setup-notion.mjs",
+    "books": "node tools/books-sync.mjs",
+    "import": "node tools/import-csv.mjs",
+    "ledger": "node tools/ledger-import.mjs",
+    "shortcut": "python3 tools/build-shortcut.py",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@mozilla/readability": "^0.6.0",
+    "linkedom": "^0.18.12"
+  }
+}

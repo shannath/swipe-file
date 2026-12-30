@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Swipe File</title><link rel="stylesheet" href="ui.css"></head>
+<body class="popup">
+<p class="logo">Swipe<span>File</span></p>
+<form id="form">
+  <div id="what" class="what">Looking at the page…</div>
+  <img id="shot" alt="Screenshot to save" hidden>
+  <label>How will you steal it?<textarea id="note" autofocus></textarea></label>
+  <label>Category<select id="category"><option value="">File it for me</option></select></label>
+  <label class="check" id="shotRow"><input type="checkbox" id="snap"> Save a screenshot of what's on screen</label>
+  <label class="check"><input type="checkbox" id="star"> Add to steal list</label>
+  <div class="row"><button id="steal" disabled>Save</button><button type="button" class="plain" id="later" disabled>Read later</button></div>
+</form>
+<p id="status" role="status"></p>
+<script type="module" src="popup.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+:root { --paper:#e8e9e6; --card:#fff; --ink:#131412; --soft:#5d605a; --rule:#c9cbc5; --marker:#ffe53b; --pen:#1f45c4; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --paper:#161716; --card:#212320; --ink:#f0f1ec; --soft:#a3a69e; --rule:#3a3d38; --marker:#f2d828; --pen:#9db4ff; } }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.45 "Avenir Next", system-ui, sans-serif; }
+body.popup { width: 380px; padding: 16px; }
+body.options { max-width: 480px; margin: 9vh auto; padding: 20px; }
+.logo { font: 800 24px/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; margin-bottom: 14px; }
+.logo span { background: var(--marker); color: #131412; padding: 2px 6px 1px; margin-left: 3px; display: inline-block; transform: rotate(-1.5deg); }
+.what { background: var(--card); padding: 12px 14px; border-radius: 4px; max-height: 190px; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.what.words { font: 17px/1.45 Charter, Georgia, serif; border-left: 6px solid var(--marker); }
+.what.page { font: 700 19px/1.2 "Avenir Next Condensed", "Arial Narrow", sans-serif; }
+#shot { width: 100%; max-height: 130px; object-fit: cover; object-position: top; border-radius: 4px; margin-top: 10px; display: block; }
+label { display: block; font-weight: 600; margin-top: 12px; }
+label > input:not([type=checkbox]), label > textarea, label > select { display: block; width: 100%; margin-top: 5px; }
+label.check { font-weight: 500; display: flex; gap: 8px; align-items: center; }
+input:not([type=checkbox]), textarea, select { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--rule); border-radius: 6px; padding: 8px 10px; }
+textarea { font: 17px/1.4 Noteworthy, "Segoe Print", cursive; color: var(--pen); resize: vertical; min-height: 66px; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 1px; }
+.row { display: flex; gap: 8px; margin-top: 16px; }
+button { font: 600 15px "Avenir Next", system-ui, sans-serif; padding: 10px 16px; border-radius: 6px; cursor: pointer; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); flex: 1; }
+button.plain { background: none; color: var(--ink); border-color: var(--rule); }
+button:disabled { opacity: .5; }
+#status { margin-top: 12px; min-height: 1.4em; font-weight: 600; }
+p.soft { color: var(--soft); margin: 6px 0 14px; }

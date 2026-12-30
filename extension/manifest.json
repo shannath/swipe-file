@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Swipe File",
+  "description": "Steal links, highlights and screenshots into your own library.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Steal this" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": {
+    "quick-steal": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Steal the selected words, or the page if nothing is selected"
+    },
+    "add-word": {
+      "suggested_key": { "default": "Alt+Shift+L" },
+      "description": "Add the selected word or phrase to your lexicon"
+    }
+  }
+}
