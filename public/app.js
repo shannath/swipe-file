@@ -741,6 +741,10 @@ function categories() {
   for (const i of all()) if (i.category || !isWord(i)) n.set(i.category || "?", (n.get(i.category || "?") || 0) + 1);
   return [...n].sort(([a, x], [b, y]) => (a === "?") - (b === "?") || y - x);
 }
+/** The small switch for light or dark, and white or warm. look.js remembers the choice on this device. */
+const looks = () => h("div", { class: "look", role: "group", "aria-label": "Colours" },
+  h("button", { class: "mode", "data-k": "mode", role: "switch", "aria-label": "Dark mode", onclick: window.look.mode }, h("span", { class: "track" }, h("span", { class: "knob" }, h("span", { class: "day" }, icon("sun", 16)), h("span", { class: "night" }, icon("moon", 16)))), h("span", { class: "day" }, "Light"), h("span", { class: "night" }, "Dark")),
+  h("button", { class: "warm", "data-k": "warm", role: "switch", onclick: window.look.warm }, icon("lamp", 20), "Warm"));
 function sidebar() {
   const now = PARENT[state.view] || state.view;
   const todo = stealList().filter((i) => !i.note).length, unread = all().filter((i) => i.status === "Read later").length, daily = lexicon().length ? dayWords().length : 0;
@@ -764,16 +768,19 @@ function sidebar() {
     h("nav", { "aria-label": "Main" }, h("div", {}, ["today", "steal", "lexicon"].map(link)), group("Collection", () => ["library", "books", "ideas", "later"].map(link)),
       cats.length > 0 && group("Categories", () => [(every ? cats : cats.slice(0, 8)).map(([c]) => h("button", { class: "to", "data-k": `c-${c}`, "aria-current": now === "library" && state.category === c && "page", onclick: () => openCategory(c) }, badge(c), h("span", { class: "what" }, c === "?" ? "Unsorted" : c))),
         cats.length > 8 && h("button", { class: "fold", "data-k": "every", onclick: () => (folded[folded.has("every") ? "delete" : "add"]("every"), localStorage.setItem("folded", [...folded].join()), drawSide()) }, folded.has("every") ? "Show fewer" : `Show all ${cats.length}`)]),
-      h("div", {}, link("setup")))];
+      h("div", {}, link("setup"))), looks()];
 }
 function drawSide() {
   const side = $(".side"), k = side.contains(document.activeElement) && document.activeElement.dataset.k;
+  const at = $("nav", side)?.scrollTop || 0;
   side.replaceChildren(...sidebar());
+  $("nav", side).scrollTop = at;
+  window.look.apply();
   if (k) side.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
-  const at = { books: "library", ideas: "library", later: "library", setup: "library" };
+  const home = { books: "library", ideas: "library", later: "library", setup: "library" };
   const now = PARENT[state.view] || state.view;
   $(".tabbar").replaceChildren(...[["today", "Today"], ["steal", "Steal"], ["save", "Save"], ["library", "Library"], ["lexicon", "Lexicon"]].map(([v, label]) => {
-    const on = (at[now] || now) === v;
+    const on = (home[now] || now) === v;
     return h("button", { "aria-current": on && "page", onclick: () => (v === "save" ? openSave() : openTab(v)) }, v === "save" ? icon("plus", 24) : on ? solid(v, 24) : icon(v, 24), label);
   }));
 }
@@ -783,7 +790,7 @@ function render(keepScroll) {
   const k = $(".page")?.contains(document.activeElement) && document.activeElement.dataset.k;
   if (!$(".page")) {
     root.className = "shell";
-    root.replaceChildren(h("aside", { class: "side" }), h("main", {}, h("div", { class: "page" })), h("nav", { class: "tabbar", "aria-label": "Main" }), lift);
+    root.replaceChildren(h("aside", { class: "side" }), h("main", {}, h("div", { class: "page" }), h("div", { class: "phone end" }, looks())), h("nav", { class: "tabbar", "aria-label": "Main" }), lift);
   }
   if (state.view !== "library") Object.assign(state, { q: "", category: "", kind: "" });
   lift.hidden = true;

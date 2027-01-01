@@ -1,6 +1,6 @@
 // Keeps the app's own files on the device so it opens offline. Library data lives in IndexedDB.
-const CACHE = "swipe-file-v10";
-const SHELL = ["/", "/app.css", "/app.js", "/store.js", "/lexicon.js", "/icons.js", "/fonts/geist.woff2", "/fonts/source-serif.woff2", "/icon.svg", "/manifest.webmanifest"];
+const CACHE = "swipe-file-v11";
+const SHELL = ["/", "/app.css", "/app.js", "/look.js", "/store.js", "/lexicon.js", "/icons.js", "/fonts/geist.woff2", "/fonts/source-serif.woff2", "/icon.svg", "/manifest.webmanifest"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
