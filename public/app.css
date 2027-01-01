@@ -242,6 +242,9 @@ dialog::backdrop { background: rgb(36 35 31 / .4); }
 .door { min-height: 100dvh; display: grid; place-content: center; padding: 24px; }
 .door form { width: min(360px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 16px; }
 .door .head p { font-size: 18px; line-height: 28px; }
+.arriving .part { width: min(440px, calc(100vw - 48px)); }
+.arriving h1 { font-size: 32px; line-height: 44px; }
+.count { font-variant-numeric: tabular-nums; }
 .err { color: var(--danger); min-height: 24px; }
 #toast { position: fixed; left: 50%; bottom: calc(32px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 8px; font-weight: 500; opacity: 0; pointer-events: none; transition: .18s; z-index: 9; max-width: calc(100vw - 32px); }
 body:has(#lift:not([hidden])) #toast { margin-bottom: 56px; }

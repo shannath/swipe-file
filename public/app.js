@@ -677,6 +677,14 @@ async function signOut() {
   lib.lastFull = 0;
   door();
 }
+/** A first visit brings the whole library onto the device, so say so and count it in. */
+function arriving(n = 0) {
+  if (!$(".arriving")) {
+    root.className = "";
+    root.replaceChildren(h("div", { class: "door arriving" }, h("div", { class: "part" }, desk(), head("Bringing in your library", "Only the first time on each device."), h("p", { class: "count", role: "status" }))));
+  }
+  $(".count").textContent = n ? `${n.toLocaleString()} things so far` : "Starting…";
+}
 function door() {
   $("dialog")?.close();
   state.view = "door";
@@ -688,8 +696,8 @@ function door() {
     err.textContent = "";
     try {
       await api("POST", "/login", { key: key.value });
-      root.replaceChildren(h("main", {}, h("p", { class: "quiet" }, "Fetching your library…")));
-      await sync(true);
+      arriving();
+      await sync(true, arriving);
       go("today");
     } catch (x) {
       if (!err.isConnected) door();
@@ -803,10 +811,11 @@ document.addEventListener("visibilitychange", () => {
 });
 
 fromHash();
-if (await load()) render();
-await sync().then(() => (root.childElementCount && $("main") ? refresh() : render()), (e) => {
+const known = await load();
+if (known) render();
+await sync(false, known ? undefined : arriving).then(() => (root.childElementCount && $("main") ? refresh() : render()), (e) => {
   if (e instanceof SignedOut) door();
-  else if (!$("main")) root.replaceChildren(h("div", { class: "door" }, h("p", {}, e.message)));
+  else if (!$("main")) root.className = "", root.replaceChildren(h("div", { class: "door" }, h("p", {}, e.message)));
   else toast(e.message);
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

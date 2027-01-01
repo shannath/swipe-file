@@ -48,8 +48,9 @@ export async function load() {
 }
 
 let syncing;
-export const sync = (full = false) => (syncing ??= pull(full).finally(() => (syncing = null)));
-async function pull(full) {
+/** `arriving` hears how many things have come in so far, for a first visit, when everything has to. */
+export const sync = (full = false, arriving) => (syncing ??= pull(full, arriving).finally(() => (syncing = null)));
+async function pull(full, arriving) {
   full ||= Date.now() - lib.lastFull > DAY;
   let newest = "";
   for (const i of lib.items.values()) if (i.edited > newest) newest = i.edited;
@@ -62,6 +63,7 @@ async function pull(full) {
     const page = await api("GET", `/items?${q}`);
     for (const i of page.items) seen.set(i.id, i);
     cursor = page.next;
+    if (cursor) arriving?.(seen.size);
   } while (cursor);
   if (since) for (const [id, i] of seen) lib.items.set(id, i);
   else {
