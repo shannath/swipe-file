@@ -11,13 +11,14 @@ Notion is the database. A small web app sits on top, and everything saves throug
 | iPhone | Share → Swipe File, from any app |
 | Other Mac apps | Select words → Services → Swipe File |
 | Apple Books | `npm run books` on the Mac, or share a passage on the iPhone |
+| Kindle | `npm run kindle -- books.json`, for clippings exported from elsewhere (the shape is at the top of `tools/kindle-import.mjs`) |
 | The app itself | Paste a link, some words or a picture |
 
 New things are filed into a category automatically. Highlights link back to the exact passage.
 
-- **Today**: a few highlights to revisit, new each day and the same on every device
+- **Today**: one line to reread, the words to use, and a few things worth another look. New each day and the same on every device
 - **Steal list**: the few things you mean to use, each with a note on how you'll steal it
-- **Books**: every book with all its highlights in one place
+- **Books**: every book with its real cover and all its highlights in one place
 - **Ideas**: business ideas, your own or stolen, as a list of titles; click one to open the whole idea
 - **Lexicon**: words and phrases to speak with. Three a day come back for you to use in a sentence of your own, until each has had about 38 uses
 - **Library**: search and filter everything; copy any selection as Markdown

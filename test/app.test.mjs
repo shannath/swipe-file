@@ -165,6 +165,29 @@ test("import takes small batches and keeps the book's own date", async () => {
   assert.equal(data.items.find((i) => i.ext === "u1").saved, "2024-01-02T00:00:00.000Z");
 });
 
+test("Kindle highlights and books are marked as Kindle, and any other reader as Apple Books", async () => {
+  await call("POST", "/api/import", { from: "Kindle", items: [{ text: "k", ext: "kindle:1", source: "K" }] });
+  await call("POST", "/api/import", { from: "Chrome", items: [{ text: "c", ext: "odd:1", source: "K" }] });
+  const image = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 1]).toString("base64")}`;
+  assert.equal((await call("POST", "/api/book", { from: "Kindle", ext: "book:kindle-1", title: "K", source: "K", image })).data.item.from, "Kindle");
+  const { data } = await call("GET", "/api/items");
+  assert.deepEqual(["kindle:1", "odd:1"].map((e) => data.items.find((i) => i.ext === e).from), ["Kindle", "Apple Books"]);
+});
+
+test("a book keeps its cover and title, and sending it again updates it", async () => {
+  const image = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 1]).toString("base64")}`;
+  const book = { ext: "book:AB12", title: "My Book: A Story", source: "My Book_ A Story", author: "Jane", image };
+  const a = await call("POST", "/api/book", book);
+  assert.deepEqual([a.status, a.data.item.type, a.data.item.title, a.data.item.source], [201, "Book", "My Book: A Story", "My Book_ A Story"]);
+  const b = await call("POST", "/api/book", { ...book, title: "New" });
+  assert.deepEqual([b.status, b.data.item.id, b.data.item.title], [200, a.data.item.id, "New"]);
+  const pic = await handle(new Request(`https://lib.test${b.data.item.image}?v=1`, { headers: { Authorization: `Bearer ${KEY}` } }), {});
+  assert.deepEqual([pic.status, pic.headers.get("content-type"), [...new Uint8Array(await pic.arrayBuffer())]], [200, "image/jpeg", [0xff, 0xd8, 0xff, 1]]);
+  assert.match(pic.headers.get("cache-control"), /^private/);
+  assert.equal((await handle(new Request(`https://lib.test${b.data.item.image}`), {})).status, 401);
+  for (const bad of [{ image: "data:image/svg+xml;base64,AAAA" }, { image: "data:image/jpeg;base64,AAAA" }, { ext: "books:1" }, { title: "" }]) assert.equal((await call("POST", "/api/book", { ...book, ...bad })).status, 400);
+});
+
 test("a page saved with a screenshot stays a page and isn't duplicated", async () => {
   const image = "data:image/png;base64,iVBORw0KGgo=";
   const a = await call("POST", "/api/capture", { url: "https://10.0.0.1/shot", title: "Shot page", type: "Page", image });

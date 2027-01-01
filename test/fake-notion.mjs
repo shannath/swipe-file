@@ -9,6 +9,8 @@ export async function startFakeNotion() {
   const blocks = new Map();
   const files = new Map();
   const names = new Set(SCHEMA.Category.select.options.map((o) => o.name));
+  // Notion refuses to filter by an option it has never stored, and libraries made before covers have no Book.
+  const types = new Set(SCHEMA.Type.select.options.map((o) => o.name).filter((n) => n !== "Book"));
   const state = { pages, blocks, library, failNext: 0, gate: null, ledger: null, requests: [] };
   let clock = Date.now();
 
@@ -25,6 +27,7 @@ export async function startFakeNotion() {
     if (kind === "title" || kind === "rich_text") return [name, { type: kind, [kind]: checkRich(v[kind]) }];
     if (kind === "select" && v.select?.name.includes(",")) throw fail(400, "select has a comma");
     if (name === "Category" && v.select) names.add(v.select.name);
+    if (name === "Type" && v.select) types.add(v.select.name);
     if (kind === "files") return [name, { type: kind, files: v.files.map((f) => f.type === "external" ? f : { type: "file", name: f.name, file: { url: files.get(f.file_upload.id) } }) }];
     return [name, { type: kind, ...v }];
   }));
@@ -52,6 +55,8 @@ export async function startFakeNotion() {
     if (method === "POST" && path === "/search") return { results: state.ledger ? [{ id: "ledger", title: [{ plain_text: "Ledger" }], properties: { Highlight: {}, "Source Title": {}, "Next Review": {} } }, { id: library, properties: SCHEMA }] : [] };
     if (method === "POST" && path === "/data_sources/ledger/query") return { results: state.ledger, has_more: false };
     if (method === "POST" && path === `/data_sources/${library}/query`) {
+      const unseen = [body.filter, ...(body.filter?.and || [])].find((f) => f?.property === "Type" && !types.has(Object.values(f.select)[0]));
+      if (unseen) throw fail(400, `select option "${Object.values(unseen.select)[0]}" not found for property "Type".`);
       if (body.filter?.and?.some((f) => f.property === "Source")) await state.gate; // lets a test pause auto-filing
       const all = [...pages.values()].filter((p) => !p.in_trash && matches(p, body.filter)).sort((a, b) => b.created_time.localeCompare(a.created_time));
       const from = Number(body.start_cursor || 0);

@@ -47,7 +47,7 @@ const options = (names) => ({ options: names.map(([name, color]) => ({ name, ...
 
 export const SCHEMA = {
   Name: { title: {} },
-  Type: { select: options([["Page"], ["Highlight"], ["Tweet"], ["Video"], ["Idea"], ["Image"], ["Word"]]) },
+  Type: { select: options([["Page"], ["Highlight"], ["Tweet"], ["Video"], ["Idea"], ["Image"], ["Word"], ["Book"]]) },
   Highlight: { rich_text: {} },
   Notes: { rich_text: {} },
   Category: { select: options(CATEGORIES) },
@@ -67,7 +67,7 @@ export const SCHEMA = {
   Image: { files: {} },
   Saved: { date: {} },
   Reviewed: { date: {} },
-  From: { select: options([["Chrome"], ["iPhone"], ["Mac"], ["Apple Books"], ["Web app"]]) },
+  From: { select: options([["Chrome"], ["iPhone"], ["Mac"], ["Apple Books"], ["Kindle"], ["Web app"]]) },
   "External ID": { rich_text: {} },
 };
 
@@ -192,6 +192,13 @@ export async function findPageByUrl(url) {
 
 export async function findWord(word) {
   const data = await query({ page_size: 1, filter: { and: [{ property: "Name", title: { equals: word } }, { property: "Type", select: { equals: "Word" } }] } });
+  return data.results.map(toItem)[0];
+}
+
+/** A Book holds a cover and the exact title. Its highlights are separate items with the same source.
+    Looked up by id alone: Notion refuses to filter by a type it hasn't stored yet. */
+export async function findBook(ext) {
+  const data = await query({ page_size: 1, filter: { property: "External ID", rich_text: { equals: ext } } });
   return data.results.map(toItem)[0];
 }
 

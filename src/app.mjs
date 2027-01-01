@@ -22,6 +22,7 @@ const routes = [
   ["GET", /^\/api\/items$/, list],
   ["POST", /^\/api\/capture$/, capture],
   ["POST", /^\/api\/import$/, importMany],
+  ["POST", /^\/api\/book$/, saveBook],
   ["POST", /^\/api\/classify$/, classify],
   ["POST", /^\/api\/lexicon\/check$/, checkSentence],
   ["POST", new RegExp(`^/api/items/${ID}/define$`), redefine],
@@ -74,6 +75,8 @@ const firstLine = (text) => {
   return line.length > 90 ? `${line.slice(0, 90).replace(/\s+\S*$/, "")}…` : line;
 };
 const FROM = ["Chrome", "iPhone", "Mac", "Apple Books", "Web app"];
+const READERS = ["Apple Books", "Kindle"];
+const reader = (from) => (READERS.includes(from) ? from : READERS[0]);
 const yes = (v) => v === true || v === "true" || v === "1";
 
 async function capture(req, ctx) {
@@ -255,21 +258,41 @@ async function content(req, ctx, id) {
 }
 
 async function image(req, ctx, id) {
-  const url = db.imageUrl((await db.getItem(id)).page);
+  const { item, page } = await db.getItem(id);
+  const url = db.imageUrl(page);
   if (!url) return json({ message: "No image" }, 404);
+  if (item.type === "Book") {
+    // Notion's links expire within the hour. Covers hardly ever change, so let the device keep them.
+    const res = await fetch(url);
+    if (!res.ok) return json({ message: "The cover didn't load" }, 502);
+    return new Response(await res.arrayBuffer(), { headers: { "Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=2592000" } });
+  }
   return new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "private, max-age=1800" } });
 }
 
-/** Small batches from the Books sync. The caller sends categories it got from /api/classify. */
+/** One cover from the Books sync. Sending the same book again updates it. */
+async function saveBook(req) {
+  const { title, source, author, ext, from, image: cover } = await readJson(req);
+  if (!title || !source || !/^book:[\w-]{1,80}$/.test(ext || "")) throw new BadRequest("A book needs a title, a source and an id");
+  const m = String(cover || "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+  const bytes = m && Buffer.from(m[1], "base64");
+  if (!bytes || bytes.length > 2_000_000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new BadRequest("The cover has to be a JPEG under 2 MB");
+  const book = { title, source, author, image: await db.uploadImage(bytes, "image/jpeg") };
+  const old = await db.findBook(ext);
+  const item = old ? await db.updateItem(old.id, book) : await db.createItem({ ...book, type: "Book", status: "Kept", from: reader(from), ext, saved: new Date().toISOString() });
+  return json({ item }, old ? 200 : 201);
+}
+
+/** Small batches from the Apple Books and Kindle imports. The caller sends categories it got from /api/classify. */
 async function importMany(req) {
-  const { items } = await readJson(req);
+  const { items, from } = await readJson(req);
   if (!Array.isArray(items) || !items.length || items.length > 10) throw new BadRequest("Send 1 to 10 items");
   const saved = [];
   for (const it of items) {
     if (!it?.text || !it?.ext) throw new BadRequest("Each item needs text and ext");
     saved.push(await db.createItem({
       title: it.title || it.source, type: "Highlight", text: it.text, note: it.note, category: it.category, tags: it.tags,
-      status: "Kept", star: false, source: it.source, author: it.author, from: "Apple Books", ext: it.ext,
+      status: "Kept", star: false, source: it.source, author: it.author, from: reader(from), ext: it.ext,
       saved: Number.isNaN(Date.parse(it.saved)) ? new Date().toISOString() : it.saved,
     }));
   }

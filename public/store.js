@@ -74,8 +74,8 @@ async function pull(full) {
 
 export const put = (item) => (lib.items.set(item.id, item), persist(), item);
 export const drop = (id) => (lib.items.delete(id), persist());
-export const all = () => [...lib.items.values()].filter((i) => i.status !== "Binned").sort((a, b) => b.saved.localeCompare(a.saved));
-export const binned = () => [...lib.items.values()].filter((i) => i.status === "Binned");
+export const all = () => [...lib.items.values()].filter((i) => i.status !== "Binned" && i.type !== "Book").sort((a, b) => b.saved.localeCompare(a.saved));
+export const binned = () => [...lib.items.values()].filter((i) => i.status === "Binned" && i.type !== "Book");
 
 const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export const words = (q) => fold(q).split(/\s+/).filter(Boolean);
@@ -101,14 +101,20 @@ function hash(s) {
 export const stealList = () => all().filter((i) => i.star);
 export const ideas = () => all().filter((i) => i.idea);
 export const lexicon = () => all().filter((i) => i.type === "Word");
-export const isBook = (i) => i.from === "Apple Books";
+export const isBook = (i) => i.from === "Apple Books" || i.from === "Kindle";
+const coverUrl = (b) => (b?.image ? `${b.image}${b.image.startsWith("/") ? `?v=${Date.parse(b.edited) || 0}` : ""}` : "");
 /** Every book with highlights, the one you highlighted most recently first. */
 export function books() {
   const shelf = new Map();
+  // A Book entry only carries the cover and the exact title. The highlights make the shelf.
+  const covers = new Map([...lib.items.values()].filter((i) => i.type === "Book").map((i) => [i.source, i]));
   for (const i of all().filter(isBook)) {
-    if (!shelf.has(i.source)) shelf.set(i.source, { title: i.source, author: i.author, items: [] });
+    if (!shelf.has(i.source)) shelf.set(i.source, { key: i.source, title: covers.get(i.source)?.title || i.source, author: i.author, cover: coverUrl(covers.get(i.source)), items: [] });
     shelf.get(i.source).items.push(i);
   }
+  // Oldest first, which is close to the order you read it in. Kindle keeps each passage's place in the book instead.
+  const place = (i) => Number(i.ext.match(/^kindle:\w+:(\d+)-/)?.[1]) || 0;
+  for (const b of shelf.values()) b.items.reverse().sort((a, b) => place(a) - place(b));
   return [...shelf.values()];
 }
 

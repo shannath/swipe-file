@@ -10,6 +10,7 @@
     "demo": "node dev.mjs --demo",
     "setup": "node scripts/setup-notion.mjs",
     "books": "node tools/books-sync.mjs",
+    "kindle": "node tools/kindle-import.mjs",
     "import": "node tools/import-csv.mjs",
     "ledger": "node tools/ledger-import.mjs",
     "shortcut": "python3 tools/build-shortcut.py",

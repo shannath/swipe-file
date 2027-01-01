@@ -20,7 +20,7 @@ if (process.argv.includes("--demo")) {
 }
 const { handle } = await import("./src/app.mjs");
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".shortcut": "application/octet-stream" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".shortcut": "application/octet-stream" };
 const CSP = (await readFile(new URL("./netlify.toml", import.meta.url), "utf8")).match(/Content-Security-Policy = "(.+)"/)[1];
 const port = Number(process.env.PORT) || 8787;
 
